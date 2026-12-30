@@ -20,3 +20,25 @@ P6. Surjectivity of the four parity rules can be proved by an explicit
     construction (no compactness argument).
 P7. Whole development under 1,500 lines, and it compiles from scratch in
     under 15 minutes on 4 cores once Mathlib's cache is present.
+
+Outcome of P1-P7 (2026-12-31, about 00:15 UTC): see README. In short: P1 yes,
+P2 yes, P3 no (the kernel ran out of memory on the plain check of 262,144
+rules; a search tree with 2,003 nodes replaced it), P4 yes, P5 wrong in an
+unexpected way (neither was hard), P6 yes, P7 yes.
+
+Second part, written before any search was run.
+
+Question: drop the symmetry. Take any non-empty set N of the 8 cells around
+the centre of the 3x3 window (255 shapes) and all outer-totalistic rules
+f(c, s) on it. Which are surjective?
+
+P8. For every shape the six rules are surjective (already proved above for
+    any N) and, when the centre is a corner of the convex hull of N plus the
+    centre (N lies in an open half-plane), so is every rule c + u(s) mod 2,
+    u arbitrary. Guess: for every one of the 255 shapes these are the only
+    surjective rules. Confidence about 60%. The place I expect it to fail:
+    shapes that lie in a closed half-plane with the centre on the edge
+    (for example left, right and up), where something else might survive.
+P9. Every other rule has a pair of twin patterns whose difference fits in a
+    5x5 box.
+P10. Lean can check all 255 shapes in under 30 minutes on 4 cores.

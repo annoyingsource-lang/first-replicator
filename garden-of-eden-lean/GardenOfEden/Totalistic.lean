@@ -251,9 +251,17 @@ def dataOK (N : List (Fin 3 × Fin 3)) (k : ℕ) (data : List ((ℕ × ℕ × �
     Nat.ble 4 d.1.1 && agreeB d.1.1 d.1.2.1 d.1.2.2 && differB d.1.1 d.1.2.1 d.1.2.2 &&
       (pairs N k d.1.1 d.1.2.1 d.1.2.2).all fun pr => pr.1 == pr.2 || d.2.contains pr
 
-/-- The table with this code is one of the six or passes a certificate. -/
-def codeOK (k : ℕ) (data : List ((ℕ × ℕ × ℕ) × List (ℕ × ℕ))) (code : ℕ) : Bool :=
-  sixB k (fun c s => code.testBit (idx k c s)) || data.any (fun d => passes code d.2)
+/-- In `G`, the value always changes with the state of the cell itself. -/
+def cpB (k : ℕ) (G : Bool → ℕ → Bool) : Bool :=
+  (List.range (k + 1)).all fun s => G true s != G false s
+
+/-- `G` is one of the six tables, or (if `cp`) changes with the cell itself. -/
+def leafB (k : ℕ) (cp : Bool) (G : Bool → ℕ → Bool) : Bool := sixB k G || (cp && cpB k G)
+
+/-- The table with this code is allowed to be surjective (`leafB`), or it
+passes a certificate. -/
+def codeOK (k : ℕ) (cp : Bool) (data : List ((ℕ × ℕ × ℕ) × List (ℕ × ℕ))) (code : ℕ) : Bool :=
+  leafB k cp (fun c s => code.testBit (idx k c s)) || data.any (fun d => passes code d.2)
 
 /-! ### A search tree over partial tables
 
@@ -266,12 +274,14 @@ some certificate only involves fixed entries and passes. -/
 def decided (m v : ℕ) (ps : List (ℕ × ℕ)) : Bool :=
   ps.all fun pr => m.testBit pr.1 && m.testBit pr.2 && (v.testBit pr.1 == v.testBit pr.2)
 
-def treeOK (k : ℕ) (data : List ((ℕ × ℕ × ℕ) × List (ℕ × ℕ))) : List ℕ → ℕ → ℕ → Bool
+def treeOK (k : ℕ) (cp : Bool) (data : List ((ℕ × ℕ × ℕ) × List (ℕ × ℕ))) :
+    List ℕ → ℕ → ℕ → Bool
   | [], m, v => data.any (fun d => decided m v d.2)
       || ((List.range (2 * k + 2)).all (fun i => m.testBit i)
-          && sixB k (fun c s => v.testBit (idx k c s)))
+          && leafB k cp (fun c s => v.testBit (idx k c s)))
   | b :: rest, m, v => data.any (fun d => decided m v d.2)
-      || (treeOK k data rest (m ||| 2 ^ b) v && treeOK k data rest (m ||| 2 ^ b) (v ||| 2 ^ b))
+      || (treeOK k cp data rest (m ||| 2 ^ b) v
+          && treeOK k cp data rest (m ||| 2 ^ b) (v ||| 2 ^ b))
 
 theorem decided_passes (m v code : ℕ) (ps : List (ℕ × ℕ)) (h : decided m v ps = true)
     (hag : ∀ i, m.testBit i = true → code.testBit i = v.testBit i) : passes code ps = true := by
@@ -303,13 +313,32 @@ theorem sixB_congr (k : ℕ) (G G' : Bool → ℕ → Bool) (h : ∀ c s, s ≤ 
   funext r
   exact matchB_congr k G G' r h
 
-theorem treeOK_sound (k : ℕ) (data : List ((ℕ × ℕ × ℕ) × List (ℕ × ℕ))) (order : List ℕ) :
-    ∀ m v : ℕ, treeOK k data order m v = true →
+theorem cpB_congr (k : ℕ) (G G' : Bool → ℕ → Bool) (h : ∀ c s, s ≤ k → G c s = G' c s) :
+    cpB k G = cpB k G' := by
+  have key : ∀ l : List ℕ, (∀ s ∈ l, s ≤ k) →
+      l.all (fun s => G true s != G false s) = l.all (fun s => G' true s != G' false s) := by
+    intro l hl
+    induction l with
+    | nil => rfl
+    | cons a t ih =>
+      simp only [List.all_cons]
+      rw [h false a (hl a (by simp)), h true a (hl a (by simp)),
+        ih (fun s hs => hl s (by simp [hs]))]
+  exact key _ (fun s hs => by have := List.mem_range.1 hs; omega)
+
+theorem leafB_congr (k : ℕ) (cp : Bool) (G G' : Bool → ℕ → Bool)
+    (h : ∀ c s, s ≤ k → G c s = G' c s) : leafB k cp G = leafB k cp G' := by
+  unfold leafB
+  rw [sixB_congr k G G' h, cpB_congr k G G' h]
+
+theorem treeOK_sound (k : ℕ) (cp : Bool) (data : List ((ℕ × ℕ × ℕ) × List (ℕ × ℕ))) (order : List ℕ) :
+    ∀ m v : ℕ, treeOK k cp data order m v = true →
       (∀ i, m.testBit i = false → v.testBit i = false) →
       ∀ code : ℕ, (∀ i, m.testBit i = true → code.testBit i = v.testBit i) →
-        codeOK k data code = true := by
+        codeOK k cp data code = true := by
   have hcert : ∀ m v code : ℕ, (data.any (fun d => decided m v d.2)) = true →
-      (∀ i, m.testBit i = true → code.testBit i = v.testBit i) → codeOK k data code = true := by
+      (∀ i, m.testBit i = true → code.testBit i = v.testBit i) →
+        codeOK k cp data code = true := by
     intro m v code h hag
     obtain ⟨d, hd, hdec⟩ := List.any_eq_true.1 h
     unfold codeOK
@@ -326,7 +355,7 @@ theorem treeOK_sound (k : ℕ) (data : List ((ℕ × ℕ × ℕ) × List (ℕ ×
       rw [Bool.or_eq_true]
       left
       rw [List.all_eq_true] at hall
-      rw [sixB_congr k _ (fun c s => v.testBit (idx k c s))]
+      rw [leafB_congr k cp _ (fun c s => v.testBit (idx k c s))]
       · exact h6
       · intro c s hs
         apply hag
@@ -370,22 +399,35 @@ theorem treeOK_sound (k : ℕ) (data : List ((ℕ × ℕ × ℕ) × List (ℕ ×
 
 /-- If the tree check succeeds from the empty table, every table is one of
 the six or passes a certificate. -/
-theorem treeOK_all (k : ℕ) (data : List ((ℕ × ℕ × ℕ) × List (ℕ × ℕ))) (order : List ℕ)
-    (h : treeOK k data order 0 0 = true) : ∀ code : ℕ, codeOK k data code = true :=
-  fun code => treeOK_sound k data order 0 0 h (fun i _ => by simp) code
+theorem treeOK_all (k : ℕ) (cp : Bool) (data : List ((ℕ × ℕ × ℕ) × List (ℕ × ℕ)))
+    (order : List ℕ) (h : treeOK k cp data order 0 0 = true) :
+    ∀ code : ℕ, codeOK k cp data code = true :=
+  fun code => treeOK_sound k cp data order 0 0 h (fun i _ => by simp) code
     (fun i hi => by simp at hi)
 
-/-- If the two finite checks succeed, every surjective rule is one of the six. -/
-theorem classify (N : List (Fin 3 × Fin 3)) (k : ℕ) (hNk : N.length ≤ k)
+/-- The value of `g` always changes with the state of the cell itself. -/
+def CenterPerm (k : ℕ) (g : Bool → ℕ → Bool) : Prop := ∀ s ≤ k, g true s = !g false s
+
+/-- If the two finite checks succeed, every surjective rule is one of the
+six, or (only if `cp` is set) changes with the cell itself. -/
+theorem classify (N : List (Fin 3 × Fin 3)) (k : ℕ) (hNk : N.length ≤ k) (cp : Bool)
     (data : List ((ℕ × ℕ × ℕ) × List (ℕ × ℕ)))
     (hdata : dataOK N k data = true)
-    (hall : ∀ code : ℕ, codeOK k data code = true)
-    (g : Bool → ℕ → Bool) (hs : Function.Surjective (step (otRule N g))) : IsSix k g := by
+    (hall : ∀ code : ℕ, codeOK k cp data code = true)
+    (g : Bool → ℕ → Bool) (hs : Function.Surjective (step (otRule N g))) :
+    IsSix k g ∨ (cp = true ∧ CenterPerm k g) := by
   obtain ⟨code, hlt, hG⟩ := exists_code_of_table k g
   have hcheck := hall code
-  rw [codeOK, Bool.or_eq_true] at hcheck
-  rcases hcheck with h6 | hc
-  · exact sixB_sound k _ g h6 hG
+  rw [codeOK, Bool.or_eq_true, leafB, Bool.or_eq_true, Bool.and_eq_true] at hcheck
+  rcases hcheck with (h6 | ⟨hcp, hperm⟩) | hc
+  · exact Or.inl (sixB_sound k _ g h6 hG)
+  · refine Or.inr ⟨hcp, ?_⟩
+    intro s hs
+    simp only [cpB, List.all_eq_true, List.mem_range] at hperm
+    have := hperm s (by omega)
+    rw [hG true s hs, hG false s hs] at this
+    revert this
+    cases g true s <;> cases g false s <;> simp
   · exfalso
     rw [List.any_eq_true] at hc
     obtain ⟨d, hd, hpass⟩ := hc

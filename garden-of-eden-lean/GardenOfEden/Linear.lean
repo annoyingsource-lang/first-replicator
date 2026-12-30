@@ -68,31 +68,57 @@ theorem par_eq_count (N : List (Fin 3 × Fin 3)) (w : Window) :
 /-- The parity rule on the cells `N`, complemented if `b`. -/
 def linRule (N : List (Fin 3 × Fin 3)) (b : Bool) : Window → Bool := fun w => xor b (par N w)
 
-/-- The solution of one half of the problem, by recursion on the height `h`. -/
-noncomputable def sol (N : List (Fin 3 × Fin 3)) (b : Bool) (n0 : Fin 3 × Fin 3) (h : Cell → ℤ)
+/-- `f` only looks at the window cells in `N`, and its value flips whenever
+the cell `n0` flips. -/
+structure Permutive (f : Window → Bool) (N : List (Fin 3 × Fin 3)) (n0 : Fin 3 × Fin 3) :
+    Prop where
+  congr : ∀ w w' : Window, (∀ n ∈ N, w n = w' n) → f w = f w'
+  update : ∀ (w : Window) (v : Bool), f (Function.update w n0 v) = xor (xor v (w n0)) (f w)
+
+theorem linRule_permutive (N : List (Fin 3 × Fin 3)) (hN : N.Nodup) (b : Bool)
+    (n0 : Fin 3 × Fin 3) (hn0 : n0 ∈ N) : Permutive (linRule N b) N n0 := by
+  constructor
+  · intro w w' h
+    unfold linRule
+    rw [par_congr h]
+  · intro w v
+    unfold linRule
+    rw [par_update hN hn0]
+    generalize w n0 = u
+    generalize par N w = r
+    cases b <;> cases v <;> cases u <;> cases r <;> rfl
+
+/-- The solution of one half of the problem, by recursion on the height `h`:
+dead where `h < 0`; elsewhere the value that makes the window in which this
+cell sits at position `n0` come out right. -/
+noncomputable def sol (f : Window → Bool) (n0 : Fin 3 × Fin 3) (h : Cell → ℤ)
     (y : Config) (q : Cell) : Bool :=
   if hq : h q < 0 then false
   else
     xor (y (q.1 - (n0.1.val : ℤ) + 1, q.2 - (n0.2.val : ℤ) + 1))
-      (linRule N b (fun n =>
+      (f (fun n =>
         if hlt : h (q.1 - (n0.1.val : ℤ) + 1 + (n.1.val : ℤ) - 1,
                     q.2 - (n0.2.val : ℤ) + 1 + (n.2.val : ℤ) - 1) < h q then
-          sol N b n0 h y (q.1 - (n0.1.val : ℤ) + 1 + (n.1.val : ℤ) - 1,
+          sol f n0 h y (q.1 - (n0.1.val : ℤ) + 1 + (n.1.val : ℤ) - 1,
                           q.2 - (n0.2.val : ℤ) + 1 + (n.2.val : ℤ) - 1)
         else false))
 termination_by (h q + 1).toNat
 decreasing_by omega
 
-theorem half (N : List (Fin 3 × Fin 3)) (hN : N.Nodup) (b : Bool) (n0 : Fin 3 × Fin 3)
-    (hn0 : n0 ∈ N) (h : Cell → ℤ)
+/-- If in every window the cell at position `n0` is strictly the highest of
+the cells that `f` looks at, and `f` flips with it, then every target can be
+met at all windows whose `n0` cell has height at least 0, by a configuration
+that is dead below height 0. -/
+theorem half (f : Window → Bool) (N : List (Fin 3 × Fin 3)) (n0 : Fin 3 × Fin 3)
+    (hf : Permutive f N n0) (h : Cell → ℤ)
     (hh : ∀ p : Cell, ∀ n ∈ N, n ≠ n0 →
       h (p.1 + (n.1.val : ℤ) - 1, p.2 + (n.2.val : ℤ) - 1)
         < h (p.1 + (n0.1.val : ℤ) - 1, p.2 + (n0.2.val : ℤ) - 1))
     (y : Config) :
     ∃ x : Config, (∀ q, h q < 0 → x q = false) ∧
       ∀ p : Cell, 0 ≤ h (p.1 + (n0.1.val : ℤ) - 1, p.2 + (n0.2.val : ℤ) - 1) →
-        step (linRule N b) x p = y p := by
-  refine ⟨sol N b n0 h y, ?_, ?_⟩
+        step f x p = y p := by
+  refine ⟨sol f n0 h y, ?_, ?_⟩
   · intro q hq
     rw [sol]; simp only [hq, ↓reduceDIte]
   · intro p hp
@@ -106,39 +132,37 @@ theorem half (N : List (Fin 3 × Fin 3)) (hN : N.Nodup) (b : Bool) (n0 : Fin 3 �
     obtain ⟨w, hw⟩ : ∃ w : Window, w = fun n =>
         if hlt : h (q.1 - (n0.1.val : ℤ) + 1 + (n.1.val : ℤ) - 1,
                     q.2 - (n0.2.val : ℤ) + 1 + (n.2.val : ℤ) - 1) < h q then
-          sol N b n0 h y (q.1 - (n0.1.val : ℤ) + 1 + (n.1.val : ℤ) - 1,
+          sol f n0 h y (q.1 - (n0.1.val : ℤ) + 1 + (n.1.val : ℤ) - 1,
                           q.2 - (n0.2.val : ℤ) + 1 + (n.2.val : ℤ) - 1)
         else false := ⟨_, rfl⟩
-    have hval : sol N b n0 h y q = xor (y p) (linRule N b w) := by
+    have hval : sol f n0 h y q = xor (y p) (f w) := by
       rw [sol]; simp only [hq0, ↓reduceDIte]; rw [hw, hpq]
     have hcell0 : (q.1 - (n0.1.val : ℤ) + 1 + (n0.1.val : ℤ) - 1,
         q.2 - (n0.2.val : ℤ) + 1 + (n0.2.val : ℤ) - 1) = q := by
       ext <;> dsimp only <;> ring
     have hw0 : w n0 = false := by
       rw [hw]; simp only [hcell0, lt_irrefl, ↓reduceDIte]
-    have hwin : par N (window (sol N b n0 h y) p)
-        = par N (Function.update w n0 (sol N b n0 h y q)) := by
-      apply par_congr
+    have hwin : f (window (sol f n0 h y) p)
+        = f (Function.update w n0 (sol f n0 h y q)) := by
+      apply hf.congr
       intro n hn
       by_cases hnn : n = n0
       · rw [hnn, Function.update_self]
-        show sol N b n0 h y (p.1 + (n0.1.val : ℤ) - 1, p.2 + (n0.2.val : ℤ) - 1) = _
+        show sol f n0 h y (p.1 + (n0.1.val : ℤ) - 1, p.2 + (n0.2.val : ℤ) - 1) = _
         rw [← hqdef]
       · rw [Function.update_of_ne hnn]
         have hlt := hh p n hn hnn
         rw [← hqdef] at hlt
-        show sol N b n0 h y (p.1 + (n.1.val : ℤ) - 1, p.2 + (n.2.val : ℤ) - 1) = w n
+        show sol f n0 h y (p.1 + (n.1.val : ℤ) - 1, p.2 + (n.2.val : ℤ) - 1) = w n
         rw [hw, hpq]
         rw [hpq] at hlt
         dsimp only at hlt ⊢
         simp only [hlt, ↓reduceDIte]
-    show linRule N b (window (sol N b n0 h y) p) = y p
-    unfold linRule
-    rw [hwin, par_update hN hn0, hw0, hval]
-    unfold linRule
-    generalize par N w = r
+    show f (window (sol f n0 h y) p) = y p
+    rw [hwin, hf.update, hw0, hval]
+    generalize f w = r
     generalize y p = u
-    cases b <;> cases r <;> cases u <;> rfl
+    cases r <;> cases u <;> rfl
 
 theorem linRule_congr {N : List (Fin 3 × Fin 3)} {b : Bool} {x x' : Config} {p : Cell}
     (h : ∀ n ∈ N, x (p.1 + (n.1.val : ℤ) - 1, p.2 + (n.2.val : ℤ) - 1)
@@ -169,7 +193,7 @@ theorem linRule_surjective (N : List (Fin 3 × Fin 3)) (hN : N.Nodup) (hne : N �
     lt_of_le_of_ne (hmin n (List.mem_toFinset.2 hn)) (fun e => hnm (hφ _ _ e.symm))
   have hD : φ mb ≤ φ mt := hmin mt (List.mem_toFinset.2 hmt)
   -- upward half: dead below level `φ mt - φ mb`
-  obtain ⟨xu, hu0, hu⟩ := half N hN b mt hmt
+  obtain ⟨xu, hu0, hu⟩ := half (linRule N b) N mt (linRule_permutive N hN b mt hmt)
     (fun q => 3 * q.1 + q.2 - (φ mt - φ mb))
     (by
       intro p n hn hnm
@@ -177,7 +201,7 @@ theorem linRule_surjective (N : List (Fin 3 × Fin 3)) (hN : N.Nodup) (hne : N �
       simp only [φ] at this ⊢
       omega) y
   -- downward half: dead from level 0 upwards
-  obtain ⟨xd, hd0, hd⟩ := half N hN b mb hmb
+  obtain ⟨xd, hd0, hd⟩ := half (linRule N b) N mb (linRule_permutive N hN b mb hmb)
     (fun q => -(3 * q.1 + q.2) - 1)
     (by
       intro p n hn hnm

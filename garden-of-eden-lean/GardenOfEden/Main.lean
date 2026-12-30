@@ -18,33 +18,33 @@ def mooreNbhd : List (Fin 3 × Fin 3) :=
   [(0, 0), (0, 1), (0, 2), (1, 0), (1, 2), (2, 0), (2, 1), (2, 2)]
 
 theorem vonNeumann_data : dataOK vonNeumannNbhd 4 vonNeumannData = true := by decide +kernel
-theorem vonNeumann_tree : treeOK 4 vonNeumannData vonNeumannOrder 0 0 = true := by decide +kernel
+theorem vonNeumann_tree : treeOK 4 false vonNeumannData vonNeumannOrder 0 0 = true := by decide +kernel
 
 theorem vonNeumann_surjective_iff (g : Bool → ℕ → Bool) :
     Function.Surjective (step (otRule vonNeumannNbhd g)) ↔ IsSix 4 g :=
-  ⟨classify vonNeumannNbhd 4 (by decide) vonNeumannData vonNeumann_data
-    (treeOK_all 4 _ _ vonNeumann_tree) g,
+  ⟨fun hs => (classify vonNeumannNbhd 4 (by decide) false vonNeumannData vonNeumann_data
+    (treeOK_all 4 false _ _ vonNeumann_tree) g hs).resolve_right (by simp),
    six_surjective vonNeumannNbhd (by decide) (by decide) (by decide) 4 (by decide) g⟩
 
 theorem hexagonal_data : dataOK hexagonalNbhd 6 hexagonalData = true := by decide +kernel
-theorem hexagonal_tree : treeOK 6 hexagonalData hexagonalOrder 0 0 = true := by decide +kernel
+theorem hexagonal_tree : treeOK 6 false hexagonalData hexagonalOrder 0 0 = true := by decide +kernel
 
 theorem hexagonal_surjective_iff (g : Bool → ℕ → Bool) :
     Function.Surjective (step (otRule hexagonalNbhd g)) ↔ IsSix 6 g :=
-  ⟨classify hexagonalNbhd 6 (by decide) hexagonalData hexagonal_data
-    (treeOK_all 6 _ _ hexagonal_tree) g,
+  ⟨fun hs => (classify hexagonalNbhd 6 (by decide) false hexagonalData hexagonal_data
+    (treeOK_all 6 false _ _ hexagonal_tree) g hs).resolve_right (by simp),
    six_surjective hexagonalNbhd (by decide) (by decide) (by decide) 6 (by decide) g⟩
 
 theorem moore_data : dataOK mooreNbhd 8 mooreData = true := by decide +kernel
 
-theorem moore_tree : treeOK 8 mooreData mooreOrder 0 0 = true := by decide +kernel
+theorem moore_tree : treeOK 8 false mooreData mooreOrder 0 0 = true := by decide +kernel
 
 /-- **Life-like rules.** An outer-totalistic two-state rule on the Moore
 neighbourhood is surjective (has no Garden of Eden) if and only if its table
 is one of the six in `sixRules`. -/
 theorem lifeLike_surjective_iff (g : Bool → ℕ → Bool) :
     Function.Surjective (step (otRule mooreNbhd g)) ↔ IsSix 8 g :=
-  ⟨classify mooreNbhd 8 (by decide) mooreData moore_data (treeOK_all 8 _ _ moore_tree) g,
+  ⟨fun hs => (classify mooreNbhd 8 (by decide) false mooreData moore_data (treeOK_all 8 false _ _ moore_tree) g hs).resolve_right (by simp),
    six_surjective mooreNbhd (by decide) (by decide) (by decide) 8 (by decide) g⟩
 
 end GardenOfEden
