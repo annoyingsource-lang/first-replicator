@@ -25,6 +25,6 @@ One thing that did not work: making a quarter of mutations write `]` froze the s
 
 ## Rerunning it
 
-C sources and Python scripts, standard tools only (gcc, zlib, numpy). `check_fast` verifies the fast interpreter against the plain one in 10 seconds, the single-interaction test runs in seconds, each takeover row takes 1 to 3 minutes, the aged pool takes about 25 minutes on 4 cores. Full account, raw logs, candidate lists and the aged soups themselves are in the repository: **[link to be added]**.
+C sources and Python scripts, standard tools only (gcc, zlib, numpy). `check_fast` verifies the fast interpreter against the plain one in 10 seconds, the single-interaction test runs in seconds, each takeover row takes 1 to 3 minutes, the aged pool takes about 25 minutes on 4 cores. Full account, raw logs, candidate lists and the aged soups themselves are in the repository: https://github.com/annoyingsource-lang/first-replicator.
 
 The most useful replies would be: a reason for the factor of 20, whether findings 1 and 3 hold in `bff` and `bff_selfmove`, and any earlier description of the `]` effect.
