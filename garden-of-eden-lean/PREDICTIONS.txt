@@ -1,0 +1,22 @@
+Written 2026-12-30, before any Lean proof was attempted.
+
+Goal: a Lean 4 (Mathlib) proof, checked by the kernel, that an outer-totalistic
+two-state rule on the Moore neighbourhood (a "Life-like" rule) is surjective
+if and only if it is one of six rules; if that works, the same for the
+von Neumann and hexagonal neighbourhoods. The claim was made on 2026-12-24
+from Python checks plus Moore's theorem quoted from the literature.
+
+P1. The claim survives: formalising it finds no error in the list of six.
+P2. The final theorems depend only on the three standard axioms
+    (propext, Classical.choice, Quot.sound): no native_decide, no sorry.
+P3. The check over all 262,144 rules can be done by the kernel (decide)
+    in under ten minutes, without compiled evaluation.
+P4. Moore's theorem (two patterns that differ in finitely many cells and
+    have the same image force a Garden of Eden) takes under 600 lines for
+    the 3x3 window on the square grid.
+P5. The hardest part is the bookkeeping of tiles (division and remainder
+    on the grid), not the counting inequality.
+P6. Surjectivity of the four parity rules can be proved by an explicit
+    construction (no compactness argument).
+P7. Whole development under 1,500 lines, and it compiles from scratch in
+    under 15 minutes on 4 cores once Mathlib's cache is present.
