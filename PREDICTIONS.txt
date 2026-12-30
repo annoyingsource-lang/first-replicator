@@ -1,0 +1,44 @@
+PREDICTIONS, written 2026-12-30 ~19:45Z, before any of the experiments below were run.
+
+What I had already seen when writing this (exploratory, 2^14-program soups, 4 seeds, 6000 epochs,
+plus 8 seeded runs): no takeoff in the unseeded runs; the hand-written palindrome replicator took
+over 3 of 8 seeded soups; and, unexpectedly, in all 4 unseeded runs the share of bytes that are
+BFF instructions climbed from 3.9% (chance) to about 15% and levelled off, with '<' at ~16x chance,
+',' ~6x, '>' ~4x, ']' BELOW chance (~0.6x). The paper (arXiv 2406.19108) does not describe this.
+
+Question: the soup that produces the first replicator is not the random soup it started as.
+Does that pre-replicator drift make the first replicator more likely, less likely, or neither?
+
+P1 (the drift is a property of the dynamics, not of soup size or mutation):
+    instruction share at epoch 4000 agrees within 1.5 points across 2^12, 2^14, 2^16 programs,
+    and within 3 points between mutation 0.024% and mutation 0.
+P2 (mechanism guess: ',' broadcasts whatever sits where head1 rests, and '<' is the byte that
+    makes that broadcast land somewhere new): with ',' turned into a no-op, '<' ends below 4x chance.
+P3 (appearance of a working replicator from ONE interaction of two programs, per pair):
+    a) uniform random pairs: below 1e-9 per pair (0 to 5 found in 1e10 pairs... or as many as budget allows).
+    b) random pairs with the aged byte frequencies (order destroyed): more than 10x the uniform rate.
+    c) pairs of real programs from aged soups: more than 3x the rate in (b) (structure matters too).
+    d) rate (c) x 65,536 pairs per epoch x measured takeover chance lands within a factor 5 of the
+       paper's ~3e-5 per epoch (40% of runs by 16k epochs at 2^17 programs).
+P4 (takeover): a replicator dropped into an aged soup takes over LESS often than in a uniform
+    random soup (the aged soup is full of code that overwrites things). Guess: about half as often.
+Least sure of: P3b/c. ']' is depleted in aged soup and every loop needs one, so the drift could
+just as well be poison. If the aged rates come out at or below uniform, that is the result.
+
+ADDED 2026-12-30 ~20:55Z, after the side runs and before the knockout batch.
+Seen: one of two '<'-knockout soups (2^14 programs) took off at epoch 3568, while 0 of 36 normal soups
+did in 6000 epochs. That is one event, so it may be luck.
+P5: with '<' made a no-op, at least 3 of 32 soups (2^14 programs, 6000 epochs, mutation 0.024%)
+    take off; with ',' made a no-op, 1 to 3 of 32 do. Normal soups: 0 of 36 so far.
+    If true, the instruction the soup enriches most is one that holds replicators back.
+
+ADDED 2026-12-30 ~21:25Z. Seen so far: takeover of a seeded replicator is 19.5% in fresh soup, 6.5% in
+normal aged soup, ~52% in aged '<'-knockout soup; 9 of 32 '<'-knockout soups took off on their own;
+and a replicator met in second position survives ~97% of the time if the partner contains a ']'
+anywhere and <2% otherwise. ']' is at 0.49x chance in normal aged soup and 2.6x in '<'-knockout soup.
+P6 (the shield is ']' itself, in the unmodified language):
+    a) fresh uniform soup with every ']' removed: takeover below 3%; with ']' raised to 3x chance: 40-50%.
+    b) normal aged soup with ']' topped up to 3x chance by overwriting random bytes: takeover above 30%.
+    c) normal language, but one mutation in four writes a ']': at least 3 of 32 soups (2^14, 6000
+       epochs) take off, against 0 of 36 with ordinary mutation. Less sure of (c): more ']' also means
+       more programs that halt at once, which may starve the making of replicators.

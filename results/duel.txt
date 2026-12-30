@@ -1,0 +1,12 @@
+source U ko -1 n 400000 | R first: R intact 1.000, partner became R 1.000 | R second: R intact 0.216, partner became R 0.000 | net copies per meeting 0.108
+   partner contains a ']': 0.220 of partners; R second stays intact in 0.969 of those and 0.0033 of the rest
+source S ko -1 n 400000 | R first: R intact 1.000, partner became R 1.000 | R second: R intact 0.086, partner became R 0.000 | net copies per meeting 0.043
+   partner contains a ']': 0.081 of partners; R second stays intact in 0.923 of those and 0.0125 of the rest
+source U ko 60 n 400000 | R first: R intact 1.000, partner became R 1.000 | R second: R intact 0.223, partner became R 0.000 | net copies per meeting 0.111
+   partner contains a ']': 0.222 of partners; R second stays intact in 0.989 of those and 0.0040 of the rest
+source S ko 60 n 400000 | R first: R intact 1.000, partner became R 1.000 | R second: R intact 0.535, partner became R 0.000 | net copies per meeting 0.267
+   partner contains a ']': 0.527 of partners; R second stays intact in 0.998 of those and 0.0191 of the rest
+source U ko 44 n 400000 | R first: R intact 1.000, partner became R 1.000 | R second: R intact 0.218, partner became R 0.000 | net copies per meeting 0.109
+   partner contains a ']': 0.221 of partners; R second stays intact in 0.974 of those and 0.0034 of the rest
+source S ko 44 n 400000 | R first: R intact 1.000, partner became R 1.000 | R second: R intact 0.372, partner became R 0.000 | net copies per meeting 0.186
+   partner contains a ']': 0.360 of partners; R second stays intact in 0.998 of those and 0.0207 of the rest
