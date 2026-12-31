@@ -7,3 +7,4 @@ import GardenOfEden.Main
 import GardenOfEden.Corner
 import GardenOfEden.AllShapes
 import GardenOfEden.Examples
+import GardenOfEden.Edge

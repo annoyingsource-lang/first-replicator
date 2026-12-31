@@ -21,7 +21,7 @@ P6. Surjectivity of the four parity rules can be proved by an explicit
 P7. Whole development under 1,500 lines, and it compiles from scratch in
     under 15 minutes on 4 cores once Mathlib's cache is present.
 
-Outcome of P1-P7 (2026-12-31, about 00:15 UTC): see README. In short: P1 yes,
+Outcome of P1-P7: see README. In short: P1 yes,
 P2 yes, P3 no (the kernel ran out of memory on the plain check of 262,144
 rules; a search tree with 2,003 nodes replaced it), P4 yes, P5 wrong in an
 unexpected way (neither was hard), P6 yes, P7 yes.
@@ -42,3 +42,54 @@ P8. For every shape the six rules are surjective (already proved above for
 P9. Every other rule has a pair of twin patterns whose difference fits in a
     5x5 box.
 P10. Lean can check all 255 shapes in under 30 minutes on 4 cores.
+
+Outcome of P8-P10: P8 held for all 255 shapes
+and is now a Lean theorem (all_shapes). P9 failed: with differences limited
+to a 5x5 box 10 rules on two tested shapes had no twins; 7x7 was enough for
+everything. P10 held (about 7 minutes).
+
+Third part, written before the run.
+
+P11. The same statement on the line, outside what Lean covers: for every
+     non-empty set N of cells within distance 4 of the centre (255 shapes,
+     about 1.56 million rules), an outer-totalistic rule is surjective exactly
+     when it is one of the six, or N lies on one side of the centre and the
+     rule changes with the cell itself. Decided exactly per rule by the pair
+     graph (Moore-Myhill in one dimension). Confidence 75%.
+
+Outcome of P11: held. 1,562,496 rules on 255
+line shapes within distance 4, no disagreement.
+
+Fourth part, written before the search. Fuks and Skelton (arXiv:1208.0771,
+2012) classified all binary rules on connected neighbourhoods of up to five
+cells, except 16 (F), 1,472 (L), 3,596 (P), 67,764 (S), 64,264 (U),
+3,596 (W) and 1,472 (Y) rules on seven pentomino shapes, and asked whether
+a truly two-dimensional five-cell rule can be surjective without being
+"slice permutive". They suspect yes. F, P, U and W fit in the 3x3 window.
+
+P12. My filter reproduces their count of slice-permutive rules exactly for
+     every shape tried (first check, the plus shape: 257,106; it did).
+P13. For F, P, U and W every rule they left open has twin patterns, i.e.
+     none is surjective, and "surjective = slice permutive" holds for these
+     four shapes. Confidence 55%. If it fails, the rules with no twins up to
+     a 7x7 difference are the candidates for a yes to their question.
+P14. The twins needed are larger than a single flipped cell (otherwise the
+     2012 search would have found them) but fit in a 7x7 difference.
+
+Outcome of P12-P14:
+P12 failed for two shapes. For nine of the eleven shapes my count of
+slice-permutive rules equals the paper's. For U and for the shape the paper
+calls S, I get 257,106 and the paper 192,938. Both shapes have four cells
+that a line can cut off, like F, P, W, X and Z, for which the paper also has
+257,106, so I believe the paper's two numbers are too low and most of its
+"unknown" rules for these two shapes are in fact slice permutive.
+P13 held for F and U and failed for P and W, in the direction the paper
+suspected: 2,912 rules on P (and the same number on W and S, which are the
+same shape up to a change of grid coordinates) are surjective without being
+slice permutive, and 1,472 on L and on Y. Every other open rule has twins.
+P14 half failed: 32 rules on U and 32 on P needed twins that are 8 cells
+long. For about an hour these 64 rules looked like a third kind of
+surjective rule (no twins in 7x7, balanced on every block up to 4x5, no
+orphan in any strip of height 3); a search with long thin boxes found the
+twins in seconds. Two attempted surjectivity proofs for them (solving inside
+a subshift, solving with lookahead) could not have worked.
