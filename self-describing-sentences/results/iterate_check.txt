@@ -1,0 +1,3 @@
+self-describing lists reached: 2 ; all already known to the exhaustive search: True
+2 True sixteen e's, five f's, one g, three h's, six i's, one l, nine n's, seven o's, six r's, twenty s's, seven t's, four u's, four v's, three w's, four x's, two y's
+1 True eighteen e's, two f's, two g's, two h's, six i's, two l's, twelve n's, nine o's, one r, seventeen s's, nine t's, one u, five v's, seven w's, two x's, one y

@@ -23,8 +23,9 @@ for it in range(int(sys.argv[1]) if len(sys.argv)>1 else 30):
     for y in range(26):S+=W[c[:,y]-1].astype(np.int16)
     b=c-S;ok=((b>=lo)&(b<=hi))[:,act].all(1)
     hits+=ok.sum();N+=m;per.append(ok.sum());edge+=(c[ok][:,act]==Rhi[act]).any(1).sum()
-per=np.array(per);est=vol*hits/N
-print(f"P8 sampling: hits {hits} of {N}, hits at the upper edge of the candidate range (excluding capped letters matters) {edge}; mean solutions {est:.3f} +- {vol*per.std()/1e6/len(per)**.5:.3f}; {time.time()-t:.0f}s")
+per=np.array(per)
+if N: est=vol*hits/N
+if N: print(f"P8 sampling: hits {hits} of {N}, hits at the upper edge of the candidate range (excluding capped letters matters) {edge}; mean solutions {est:.3f} +- {vol*per.std()/1e6/len(per)**.5:.3f}; {time.time()-t:.0f}s")
 if len(sys.argv)>2:
     rng=np.random.default_rng(4);bs=rng.integers(lo,hi+1,(int(sys.argv[2]),26));n,_,s=solve(W,bs,order=EN,LB=11)
     np.savetxt("results/round3_uniform_box.tsv",np.c_[n,bs],fmt="%d",delimiter="\t")

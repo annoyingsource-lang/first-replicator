@@ -78,3 +78,38 @@ No prediction was written before the first run of this round (an omission). OUTC
 three known pure lists, no fourth.
 P10. With k filler entries "one #" (k = 1..6), the number of lists is about one per k, as for
      sentences: total for k = 1..6 between 3 and 12.
+
+Round 3b (replaces P8). Openings drawn evenly from the box spanned by round 1 (each letter's count
+drawn evenly between the smallest and largest value seen there), 300 of them.
+P11. Mean number of solutions between 0.85 and 1.15, and not distinguishable from the 1.13 of
+     natural openings (difference under 0.15).
+OUTCOME P11: FAILED on the range. 300 evenly drawn openings: mean 1.257 +- 0.072, 66 percent with at
+least one. The mean is above 1 for both kinds of opening (1.13 and 1.26), which the plain counting
+argument (exactly 1) does not give.
+Explanation thought of AFTER seeing this (post hoc, so tested with a prediction):
+the argument assumes the letters used by the number names do not drift as the counts grow. They do:
+larger counts have longer names. So the map "candidate sentence -> the opening it is true for"
+squeezes candidates together, and each opening gets more than one candidate on average. The squeeze
+factor is 1/det(I - J), J = how fast the name letters grow with the counts (a 16 x 16 slope matrix,
+fitted by least squares over candidates drawn evenly from the range where solutions were found).
+P12. That factor comes out between 1.05 and 1.45, i.e. it covers the observed 1.13 to 1.26.
+OUTCOME P12: FAILED on the number. Factor 1.52 to 1.64 (two seeds, two ranges), above my range and
+above the observed 1.13 to 1.26. The direction (more than 1) agrees; the size does not. A straight-line
+fit of number-name letters against counts is too crude, so the excess over 1 is only partly explained.
+
+OUTCOME round 2 (25 openings with a true sentence, 25 without, 26 one-letter neighbours each)
+P6 PARTLY FAILED. Neighbours of an opening with a true sentence: 64.0 percent have one (mean 1.11).
+   Neighbours of an opening without: 57.8 percent (mean 0.91). Per-opening correlation 0.28 over 50
+   openings. A weak dependence, not none; both near the overall 66 percent.
+P7 PARTLY FAILED. Nearest neighbour solution differs in a median of 11 of the 16 live letters;
+   unrelated openings differ in 13. So at least 10 held, "within 1" did not: nearer, but not near.
+Not predicted: 7 of 416 neighbour pairs differ in only 2 letters, always the same way. "eight x's"
+and "nineteen t's" turn into "nine x's" and "eighteen t's": the two pairs of words are the same
+letters except for one t, so the sentence absorbs an extra x for nothing.
+
+OUTCOME P10 (only k = 1 and 2 run; larger k needs a table too big to hold beside the other runs):
+lists with exactly one filler: none. With exactly two: three. Too few cases to test "about one per k".
+
+CORRECTION to the round 1 outcome after the rerun: P4 (40 to 60 percent have at least one) FAILED on
+the corrected data: 66.0 percent. P2 (mean 0.7 to 1.5) and P3 (variance/mean 1.1 to 2) hold on the
+corrected data: 1.131 and 1.11.
