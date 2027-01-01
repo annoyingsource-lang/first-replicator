@@ -1,0 +1,41 @@
+PREDICTIONS, written before the runs they refer to. Failed ones stay in.
+
+Setting: a sentence = an opening + "one/two/three ... a's, ... and ... z's" that truthfully counts
+its own letters. Sallows (1984) reports that about one opening in eight has a solution, one in eight
+of those has two, and that no mathematical technique gives even a rough value for the chance.
+
+Argument before any code. Let c be the vector of counts, S(c) the letters used by writing those
+counts out, b the letters in the opening. A solution is c - S(c) = b. Every c is therefore a correct
+sentence for exactly one b (if b can be an opening at all). S grows only like log c, so a big box of
+c's maps to almost the same big box of b's: the average number of solutions per b is 1, for any
+language or numeral system whose number names are short compared with the numbers.
+
+Round 1 (English, exhaustive solver, no range limits below 100)
+P1. The solver finds Sallows' published solutions, and exactly his counts for "This autogram contains"
+    (2), "This pangram lists" (1), "This pangram contains" with "and" (0).
+    It may find extra ones outside his machine's ranges.
+P2. Mean number of solutions over realistic openings is between 0.7 and 1.5, so Sallows' 1 in 8 is
+    badly low, because his machine searched only a few values per letter. [medium confidence]
+P3. Counts are more clumped than Poisson: variance/mean between 1.1 and 2.
+P4. Fraction of openings with at least one solution: 40 to 60 percent.
+P5. The mean can be computed without solving anything, by summing over random c the chance that
+    c - S(c) is an opening. It agrees with the exhaustive solver within sampling error.
+
+OUTCOME round 1 (800 English openings drawn from 4,000 made of 10 x 20 x 20 ordinary words)
+P1 FAILED as written, then explained. "This pangram lists": his solution found, plus a second one he
+   does not report. "This autogram contains": both of his. My 0 for "tables" and "boasts" was my error
+   in the opening: his sentence is "This pangram tables but ..." (checked after). His non-pangram
+   sentences ("This sentence employs", "This angram contains ... but no") are a different format.
+P2 HELD: mean 0.82 +- 0.035. But it is below 1 by five standard errors, which my argument did not
+   predict. Unexplained at this point.
+P3 HELD: variance/mean 1.17.   P4 HELD: 51.8 percent have at least one.   P5 not yet run.
+Not predicted: "This pangram uses", "employs", "has", which the paper lists as tried "without
+success", each have solutions (1 to 2) in this format.
+
+Round 2: fragility. Parent = an opening with a solution. Neighbour = the same opening with one extra
+letter (26 neighbours each). Distance = number of the 16 letters that occur in number names whose
+count differs between parent solution and the nearest neighbour solution.
+P6. A neighbour has a solution as often as any opening does (52 percent, within 5 points), whether
+    or not the parent has one. Knowing a true sentence tells nothing about whether the next one exists.
+P7. The nearest neighbour solution is no nearer than solutions of unrelated openings: median distance
+    within 1 of the unrelated-pair median, and at least 10 of 16. [low confidence: could be nearer]
