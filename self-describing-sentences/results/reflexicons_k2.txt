@@ -1,0 +1,10 @@
+items at most 18 (+2 if 'hundred and' brought in a, d). cheapest count over 99 costs 83, the rest can repay at most 76: no count reaches 100
+proved upper bounds: {'e': 50, 'f': 23, 'g': 15, 'h': 22, 'i': 19, 'l': 11, 'n': 28, 'o': 20, 'r': 22, 's': 37, 't': 29, 'u': 19, 'v': 19, 'w': 21, 'x': 15, 'y': 6}
+largest bound outside estno is 23 ; bounds inside [50, 37, 29, 28, 20]
+dummies 2 search limit 23 solutions 6 candidates looked up 12469475
+(self-only items: [])  text check True : sixteen e's, six f's, three h's, nine i's, nine n's, five o's, five r's, sixteen s's, five t's, three u's, four v's, four x's
+(self-only items: [])  text check True : sixteen e's, two f's, two i's, two l's, ten n's, ten o's, two r's, seventeen s's, eleven t's, two u's, four v's, seven w's, two x's
+(self-only items: [])  text check True : sixteen e's, five f's, three h's, six i's, nine n's, seven o's, six r's, twenty s's, seven t's, four u's, four v's, three w's, four x's, two y's
+(self-only items: ['r'])  text check True : eighteen e's, two f's, two g's, two h's, six i's, two l's, twelve n's, nine o's, one r, seventeen s's, nine t's, five v's, seven w's, two x's
+(self-only items: ['y'])  text check True : eighteen e's, two f's, two g's, two h's, six i's, two l's, twelve n's, nine o's, seventeen s's, nine t's, five v's, seven w's, two x's, one y
+(self-only items: ['u'])  text check True : eighteen e's, two f's, two g's, two h's, six i's, two l's, twelve n's, nine o's, seventeen s's, nine t's, one u, five v's, seven w's, two x's
