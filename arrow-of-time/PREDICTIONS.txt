@@ -1,0 +1,52 @@
+Written 2026-12-28 before any full training run (only a 200-step timing trial
+on processes 0 and 35 had been run; it showed no clear gap either way).
+
+Setup: 60 stationary hidden Markov processes with exactly known forward and
+reverse epsilon-machines (pool.json).  Small causal transformer and GRU trained
+on fresh samples read forwards or backwards; excess loss = KL from the exact
+Bayes predictor.  Gap g = mean over checkpoints {400, 800, 1400, 2000} and
+3 seeds of ln(KL_backward / KL_forward).  g > 0 means backward is harder.
+Xi = C_forward - C_reverse (bits).
+
+Hypothesis H: the direction whose optimal predictor needs less memory
+(smaller statistical complexity) is learned better.
+
+P1 (class R, time-symmetric): g = 0 within seed noise.  This is forced by the
+   design; a failure means a bug.
+P2 (class A, 30 processes): sign(g) = sign(-Xi) in at least 70% of them, and
+   Spearman correlation between g and -Xi above 0.4.   Confidence: 55%.
+P3 (class B, reverse machine above the cap): g > 0 in at least 8 of 10, with a
+   larger median g than class A.   Confidence: 55%.
+P4 (class Z, irreversible but Xi = 0): |g| clearly smaller than in class A
+   (median |g| less than half).   Confidence: 50%.
+P5 The GRU follows H more closely than the transformer, because a recurrent
+   net carries a state and so pays directly for memory.   Confidence: 55%.
+P6 Gaps shrink in absolute KL as training goes on.   Confidence: 75%.
+
+Reason for doubt, noted in advance: the best achievable loss at every context
+length is identical in the two directions (block entropies are symmetric under
+reversal), so any gap is about how hard the predictor is to find, not about
+information.  Statistical complexity measures memory, not difficulty of
+computing the update, so H may simply be the wrong variable.
+
+--- Follow-ups, written 2026-12-28 after the GRU run was complete and the
+transformer run was about two thirds complete (so these are informed by the
+first results: GRU class B 10/10 backward-harder, class A Spearman 0.41;
+transformer class B showing no gap but still ten times further from optimal).
+
+F1 GRU, fresh seeds 3,4,5, all 60 processes.  Predict: class B g > 0 in at
+   least 9/10; class A Spearman(g, -Xi) > 0.25; g of run 2 correlates with g
+   of run 1 across classes A+B+Z with Pearson r > 0.5.   Confidence 70%.
+F2 Transformer trained four times longer (8000 steps, 2 seeds) on classes B
+   and R.  Predict: once its excess loss falls near the GRU's, a backward
+   penalty appears in class B: ln(KL_bwd/KL_fwd) at step 8000 positive in at
+   least 7/10.   Confidence 45%.  If it stays absent, the memory asymmetry is
+   something the recurrent net pays for and the transformer does not.
+
+F3 (noise-floor check, written before running).  In run 1 the GRU's class R
+   gap was negative in 7 of 8 time-symmetric processes at the late
+   checkpoints, where it must be zero in expectation.  Suspect: all seeds share
+   one evaluation set, so its sampling noise is common to them.  Rerun GRU on
+   class R with a different evaluation set (AOT_EVALSEED=7).  Predict: the sign
+   pattern does not repeat (g > 0 in between 2 and 6 of 8).  If it repeats,
+   there is a real directional bias in the pipeline and it must be found.
