@@ -1,0 +1,19 @@
+items at most 16 (+2 if 'hundred and' brought in a, d). cheapest count over 99 costs 83, the rest can repay at most 68: no count reaches 100
+proved upper bounds: {'e': 45, 'f': 21, 'g': 13, 'h': 18, 'i': 17, 'l': 10, 'n': 25, 'o': 18, 'r': 19, 's': 33, 't': 26, 'u': 17, 'v': 17, 'w': 19, 'x': 13, 'y': 5}
+largest bound outside estnio is 21 ; bounds inside [45, 33, 26, 25, 17, 18]
+dummies 0 search limit 21 solutions 15 candidates looked up 10872038
+PURE  text check True : 
+PURE  text check True : thirteen e's, five f's, two g's, five h's, eight i's, two l's, three n's, six o's, six r's, twenty s's, twelve t's, three u's, four v's, six w's, four x's, two y's
+PURE  text check True : fifteen e's, seven f's, four g's, six h's, eight i's, four n's, five o's, six r's, eighteen s's, eight t's, four u's, three v's, two w's, three x's
+(self-only items: ['w', 'y'])  text check True : sixteen e's, six f's, three h's, nine i's, nine n's, five o's, five r's, sixteen s's, five t's, three u's, four v's, one w, four x's, one y
+(self-only items: ['g', 'y'])  text check True : sixteen e's, six f's, one g, three h's, nine i's, nine n's, five o's, five r's, sixteen s's, five t's, three u's, four v's, four x's, one y
+(self-only items: ['g', 'w'])  text check True : sixteen e's, six f's, one g, three h's, nine i's, nine n's, five o's, five r's, sixteen s's, five t's, three u's, four v's, one w, four x's
+(self-only items: ['l', 'y'])  text check True : sixteen e's, six f's, three h's, nine i's, one l, nine n's, five o's, five r's, sixteen s's, five t's, three u's, four v's, four x's, one y
+(self-only items: ['l', 'w'])  text check True : sixteen e's, six f's, three h's, nine i's, one l, nine n's, five o's, five r's, sixteen s's, five t's, three u's, four v's, one w, four x's
+(self-only items: ['g', 'l'])  text check True : sixteen e's, six f's, one g, three h's, nine i's, one l, nine n's, five o's, five r's, sixteen s's, five t's, three u's, four v's, four x's
+(self-only items: ['h', 'y'])  text check True : sixteen e's, two f's, one h, two i's, two l's, ten n's, ten o's, two r's, seventeen s's, eleven t's, two u's, four v's, seven w's, two x's, one y
+(self-only items: ['g', 'h'])  text check True : sixteen e's, two f's, one g, one h, two i's, two l's, ten n's, ten o's, two r's, seventeen s's, eleven t's, two u's, four v's, seven w's, two x's
+(self-only items: ['g', 'y'])  text check True : sixteen e's, two f's, one g, two i's, two l's, ten n's, ten o's, two r's, seventeen s's, eleven t's, two u's, four v's, seven w's, two x's, one y
+PURE  text check True : sixteen e's, five f's, three g's, six h's, nine i's, five n's, four o's, six r's, eighteen s's, eight t's, three u's, three v's, two w's, four x's
+(self-only items: ['g', 'l'])  text check True : sixteen e's, five f's, one g, three h's, six i's, one l, nine n's, seven o's, six r's, twenty s's, seven t's, four u's, four v's, three w's, four x's, two y's
+(self-only items: ['r', 'u', 'y'])  text check True : eighteen e's, two f's, two g's, two h's, six i's, two l's, twelve n's, nine o's, one r, seventeen s's, nine t's, one u, five v's, seven w's, two x's, one y

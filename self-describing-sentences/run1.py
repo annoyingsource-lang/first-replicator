@@ -7,7 +7,7 @@ VERB=["contains","has","lists","uses","employs","holds","comprises","consists of
 ALL=[" ".join(p) for p in itertools.product(DET,NOUN,VERB)]
 def main():
     rng=np.random.default_rng(1);pick=rng.choice(len(ALL),800,replace=False)
-    T=[ALL[i] for i in pick];n,_,s=solve(table(),[base(t) for t in T])
+    T=[ALL[i] for i in pick];n,_,s=solve(table(),[base(t) for t in T],order=EN,LB=11)
     with open("results/round1_english.tsv","w") as f:
         for t,k,S in zip(T,n,s): f.write(f"{k}\t{t}\t"+" | ".join(" ".join(map(str,x)) for x in S)+"\n")
     print("openings",len(n),"mean",n.mean(),"+-",n.std()/len(n)**.5,"var/mean",n.var()/n.mean(),"at least one",(n>0).mean())

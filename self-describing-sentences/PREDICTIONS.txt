@@ -39,3 +39,42 @@ P6. A neighbour has a solution as often as any opening does (52 percent, within 
     or not the parent has one. Knowing a true sentence tells nothing about whether the next one exists.
 P7. The nearest neighbour solution is no nearer than solutions of unrelated openings: median distance
     within 1 of the unrelated-pair median, and at least 10 of 16. [low confidence: could be nearer]
+
+Round 3: why is the mean below 1, and can it be had without solving?
+Thought before running: the "average is 1" argument averages over ALL opening vectors, including
+impossible ones where a letter would have to occur zero or fewer times. A candidate sentence that
+says "one x" but whose number names contain an x ("six") would need an opening with a negative number
+of x's. Those candidates are lost and nothing replaces them. So near the corner where rare letters
+are scarce in the opening, the mean must fall below 1.
+P8. For openings drawn uniformly from a box (each letter's count drawn evenly between the smallest and
+    largest value seen in round 1), the mean number of solutions computed by pure sampling (draw random
+    candidate sentences, ask which opening each is true for; no solver) agrees with the solver's mean
+    on 400 such openings within two standard errors.
+P9. In the round 1 data, openings with more of the rare number-name letters (g l u w x y v f h r)
+    have more solutions: positive slope, and the third of openings richest in them averages above 0.95.
+
+ERROR FOUND IN MY OWN SOLVER after round 1 (before anything was claimed in the write-up).
+The first version searched the letter o only up to 16, and true sentences with seventeen to
+nineteen o's exist ("This pangram lists" has three solutions, not two). Round 1 numbers above are
+therefore undercounts. Fixed: e s t n i o searched up to 99, the other ten letters up to 20.
+Round 1 is rerun below; P9 and round 2 also rerun on the corrected data.
+Prediction for the rerun: the mean moves up from 0.82 to between 0.9 and 1.1.
+
+OUTCOME of the rerun (five commonest letters e s t n o searched up to 99, the other eleven up to 22;
+the first fix, six letters up to 99, was too slow and was abandoned after 25 minutes):
+see README for the numbers. The rerun with o capped at 22 gave mean 1.13 and eight solutions at
+o = 20 or 21, so o was moved into the uncapped group and the run repeated once more.
+My rerun prediction (0.9 to 1.1) was slightly LOW.
+P9 (richer in rare letters, more solutions): FAILED on the first data (thirds 0.81, 0.76, 0.89;
+correlation 0.04). The corner explanation for a mean below 1 was explaining my own bug.
+P8 not run: the sampling estimate got zero hits in 3 million draws (the target is far too small to
+hit blindly), and on reflection it only recounts the same set, so it would confirm nothing.
+
+Round 4: word lists (Sallows' "reflexicons"). A list like "sixteen e's, five f's, ..." in which every
+letter that occurs is listed with its true count. Sallows (Word Ways 1992) found his by iterating
+from random starts and wrote that "certainty is impossible" about having them all; three "pure" ones
+are known (no entry of the kind "one #" whose sign occurs nowhere else).
+No prediction was written before the first run of this round (an omission). OUTCOME: exactly the
+three known pure lists, no fourth.
+P10. With k filler entries "one #" (k = 1..6), the number of lists is about one per k, as for
+     sentences: total for k = 1..6 between 3 and 12.
