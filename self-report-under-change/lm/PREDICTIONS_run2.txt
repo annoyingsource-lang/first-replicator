@@ -1,0 +1,11 @@
+Run 2 (decided after seeing run 1; written 2026-12-26 before starting it).
+In run 1 the N regime (5,000 steps) left the confidence report under noise still
+worse than a frozen copy (ratio 1.5) and with a lower slope than S (0.21 vs 0.41).
+Possible cause: N undertrained. Run 2 trains N for 15,000 steps, seeds 0-2.
+Predictions:
+  1. Error ratio under noise 0.3 everywhere falls below 1.
+  2. Slope under noise 0.3 everywhere rises above S's 0.41.
+  3. If 1 and 2 hold, the damage reading after retraining to convergence exceeds 0.2
+     and the confidence report there is worse than a frozen copy (ratio > 1).
+If 1 and 2 fail, the conclusion is that training across weight noise did not produce
+a tracking confidence report in this transformer at this scale.
